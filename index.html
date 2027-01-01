@@ -2,9 +2,45 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Hello2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interrupteur</title>
 </head>
 <body>
-    <h1>Hello2</h1>
+    <h1>Interrupteur</h1>
+    <button id="switch" type="button" role="switch" aria-checked="false" disabled>Chargement…</button>
+    <script>
+        const button = document.getElementById("switch");
+
+        function render(state) {
+            button.setAttribute("aria-checked", String(state.on));
+            button.textContent = state.on ? "ON" : "OFF";
+            button.disabled = false;
+        }
+
+        async function request(url, options) {
+            const response = await fetch(url, options);
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}`);
+            }
+            render(await response.json());
+        }
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                await request("/api/toggle", { method: "POST" });
+            } catch (error) {
+                button.textContent = "Erreur";
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        request("/api/state").catch((error) => {
+            button.textContent = "Erreur";
+            console.error(error);
+        });
+    </script>
 </body>
 </html>
